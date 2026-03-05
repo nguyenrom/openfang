@@ -1,0 +1,102 @@
+{
+    "name": "Chat Conversation",
+    "module": "CRM Gateway",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "autoname": "hash",
+    "title_field": "title",
+    "search_fields": "title,contact,channel_account,status",
+    "fields": [
+        {
+            "fieldname": "channel_account",
+            "fieldtype": "Link",
+            "label": "Channel Account",
+            "options": "Channel Account",
+            "reqd": 1,
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "contact",
+            "fieldtype": "Link",
+            "label": "Contact",
+            "options": "Chat Contact",
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "title",
+            "fieldtype": "Data",
+            "label": "Title",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Open\nAssigned\nResolved\nClosed",
+            "default": "Open",
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "assigned_agent",
+            "fieldtype": "Link",
+            "label": "Assigned Agent",
+            "options": "User",
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "platform_thread_id",
+            "fieldtype": "Data",
+            "label": "Platform Thread ID",
+            "read_only": 1
+        },
+        {
+            "fieldname": "gateway_conversation_id",
+            "fieldtype": "Data",
+            "label": "Gateway Conversation ID",
+            "read_only": 1
+        },
+        {
+            "fieldname": "section_stats",
+            "fieldtype": "Section Break",
+            "label": "Stats"
+        },
+        {
+            "fieldname": "message_count",
+            "fieldtype": "Int",
+            "label": "Message Count",
+            "read_only": 1,
+            "default": 0
+        },
+        {
+            "fieldname": "last_message_at",
+            "fieldtype": "Datetime",
+            "label": "Last Message At",
+            "read_only": 1
+        },
+        {
+            "fieldname": "last_message_preview",
+            "fieldtype": "Small Text",
+            "label": "Last Message",
+            "read_only": 1
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "sort_field": "last_message_at",
+    "sort_order": "desc",
+    "track_changes": 1
+}

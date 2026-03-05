@@ -24,7 +24,7 @@ A skill consists of:
 1. A **manifest** (`skill.toml` or `SKILL.md`) that declares metadata, runtime type, provided tools, and requirements.
 2. An **entry point** (Python script, WASM module, Node.js module, or prompt-only Markdown) that implements the tool logic.
 
-Skills are installed to `~/.openfang/skills/` and made available to agents through the skill registry. OpenFang ships with **60 bundled skills** that are compiled into the binary and available immediately.
+Skills are installed to `~/.openfang/skills/` and made available to agents through the skill registry. OpenFang ships with **67 bundled skills** (60 core + 7 hands) that are compiled into the binary and available immediately.
 
 ### Supported Runtimes
 
@@ -36,9 +36,9 @@ Skills are installed to `~/.openfang/skills/` and made available to agents throu
 | `prompt_only` | Markdown | N/A | Expert knowledge injected into system prompt. No code execution. |
 | `builtin` | Rust | N/A | Compiled into the binary. For core tools only. |
 
-### 60 Bundled Skills
+### 67 Bundled Skills
 
-OpenFang includes 60 expert knowledge skills compiled into the binary (no installation needed):
+OpenFang includes 67 expert knowledge skills compiled into the binary (no installation needed): 60 core skills and 7 hands skills.
 
 | Category | Skills |
 |----------|--------|
@@ -58,6 +58,22 @@ OpenFang includes 60 expert knowledge skills compiled into the binary (no instal
 | Advanced | `wasm-expert`, `pdf-reader`, `web-search` |
 
 These are `prompt_only` skills using the SKILL.md format -- expert knowledge that gets injected into the agent's system prompt.
+
+### 7 Hands Skills
+
+Hands skills live in `crates/openfang-hands/bundled/` and are action-oriented skills designed for autonomous agent tasks. Unlike core skills (which inject expert knowledge into prompts), hands skills provide structured workflows, tool references, and domain-specific playbooks that guide agents through multi-step real-world operations.
+
+| Skill | Description | Key Capabilities |
+|-------|-------------|------------------|
+| `browser` | Playwright-based browser automation | CSS selectors, form filling, e-commerce flows, login, error recovery |
+| `clip` | Clipboard and content capture | Text extraction, content saving, format conversion |
+| `collector` | OSINT intelligence collection | Entity extraction, knowledge graphs, change detection, sentiment analysis |
+| `lead` | Lead generation and enrichment | ICP construction, web research, scoring (0-100), deduplication, report generation |
+| `predictor` | Prediction and forecasting | Data-driven analysis, trend detection, confidence scoring |
+| `researcher` | Deep research and synthesis | Source evaluation, cross-referencing, structured report generation |
+| `twitter` | Twitter/X interaction and monitoring | Post discovery, engagement analysis, social intelligence |
+
+Hands skills are also `prompt_only` using the SKILL.md format, but they tend to be significantly larger (100-270 lines) and include detailed workflow steps, decision trees, output format templates, and compliance checklists.
 
 ### SKILL.md Format
 
@@ -183,7 +199,7 @@ Python skills are the simplest to write. They run as subprocesses and communicat
 }
 ```
 
-2. The script processes the input and writes a JSON result to stdout:
+1. The script processes the input and writes a JSON result to stdout:
 
 ```json
 {
@@ -317,13 +333,13 @@ pub extern "C" fn _start() {
 }
 ```
 
-2. Compile to WASM:
+1. Compile to WASM:
 
 ```bash
 cargo build --target wasm32-wasi --release
 ```
 
-3. Reference the `.wasm` file in your manifest:
+1. Reference the `.wasm` file in your manifest:
 
 ```toml
 [runtime]
@@ -495,6 +511,7 @@ openfang skill create
 ```
 
 This interactive command prompts for:
+
 - Skill name
 - Description
 - Runtime type (python/node/wasm)

@@ -28,7 +28,7 @@ Welcome to the OpenFang documentation. OpenFang is the open-source Agent Operati
 |-------|-------------|
 | [Channel Adapters](channel-adapters.md) | 40 messaging channels -- setup, configuration, custom adapters |
 | [LLM Providers](providers.md) | 20 providers, 51 models, 23 aliases -- setup and model routing |
-| [Skills](skill-development.md) | 60 bundled skills, custom skill development, FangHub marketplace |
+| [Skills](skill-development.md) | 67 bundled skills (60 core + 7 hands), custom skill development, FangHub marketplace |
 | [MCP & A2A](mcp-a2a.md) | Model Context Protocol and Agent-to-Agent protocol integration |
 
 ## Reference
@@ -52,6 +52,7 @@ Welcome to the OpenFang documentation. OpenFang is the open-source Agent Operati
 | [MIGRATION.md](../MIGRATION.md) | Migrating from OpenClaw, LangChain, or AutoGPT |
 | [SECURITY.md](../SECURITY.md) | Security policy and vulnerability reporting |
 | [CHANGELOG.md](../CHANGELOG.md) | Release notes and version history |
+| [CLAUDE.md](../CLAUDE.md) | Agent instructions -- build/test rules, integration testing workflow |
 
 ---
 
@@ -72,7 +73,9 @@ openfang init && openfang start
 | Crates | 14 |
 | Agent templates | 30 |
 | Messaging channels | 40 |
-| Bundled skills | 60 |
+| Bundled skills | 67 |
+| ├─ Core skills | 60 |
+| └─ Hands skills | 7 |
 | Built-in tools | 38 |
 | LLM providers | 20 |
 | Models in catalog | 51 |

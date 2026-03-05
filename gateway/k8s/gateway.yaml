@@ -1,0 +1,287 @@
+# CRM Message Gateway — Kubernetes Manifests
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crm-gateway
+---
+
+# ── Secrets ──
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gateway-secrets
+  namespace: crm-gateway
+type: Opaque
+stringData:
+  database-url: "postgres://gateway:gateway@postgresql:5432/gateway"
+  rabbitmq-url: "amqp://guest:guest@rabbitmq:5672"
+  redis-url: "redis://redis:6379"
+  encryption-key: ""  # Generate: openssl rand -hex 32
+---
+
+# ── ConfigMap ──
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: crm-gateway
+data:
+  LISTEN_ADDR: "0.0.0.0:8080"
+  RUST_LOG: "info,gateway_core=debug"
+---
+
+# ── Gateway StatefulSet ──
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: gateway
+  namespace: crm-gateway
+  labels:
+    app: gateway
+spec:
+  serviceName: gateway-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: gateway
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: gateway
+        image: crm-gateway:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: api
+          protocol: TCP
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: gateway-secrets
+              key: database-url
+        - name: RABBITMQ_URL
+          valueFrom:
+            secretKeyRef:
+              name: gateway-secrets
+              key: rabbitmq-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: gateway-secrets
+              key: redis-url
+        - name: CREDENTIAL_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: gateway-secrets
+              key: encryption-key
+        envFrom:
+        - configMapRef:
+            name: gateway-config
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - /bin/sh
+              - -c
+              - "curl -s -X POST http://localhost:8080/api/admin/drain && sleep 30"
+---
+
+# ── Headless Service (for StatefulSet DNS) ──
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-headless
+  namespace: crm-gateway
+spec:
+  clusterIP: None
+  selector:
+    app: gateway
+  ports:
+  - port: 8080
+    name: api
+---
+
+# ── ClusterIP Service (for internal routing) ──
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: crm-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: gateway
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: api
+---
+
+# ── HPA ──
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: gateway-hpa
+  namespace: crm-gateway
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: gateway
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Pods
+    pods:
+      metric:
+        name: gateway_active_adapters
+      target:
+        type: AverageValue
+        averageValue: "400"
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300  # Wait 5min before scaling down
+      policies:
+      - type: Pods
+        value: 1
+        periodSeconds: 60
+---
+
+# ── Webhook Router (stateless, scales independently) ──
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webhook-router
+  namespace: crm-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: webhook-router
+  template:
+    metadata:
+      labels:
+        app: webhook-router
+    spec:
+      containers:
+      - name: router
+        image: crm-gateway:latest
+        command: ["gateway", "--webhook-router"]
+        ports:
+        - containerPort: 8081
+        env:
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: gateway-secrets
+              key: redis-url
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: webhook-router
+  namespace: crm-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: webhook-router
+  ports:
+  - port: 8081
+    targetPort: 8081
+---
+
+# ── Ingress ──
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gateway-ingress
+  namespace: crm-gateway
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  rules:
+  - host: gateway.example.com
+    http:
+      paths:
+      - path: /webhook
+        pathType: Prefix
+        backend:
+          service:
+            name: webhook-router
+            port:
+              number: 8081
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: gateway
+            port:
+              number: 8080
+      - path: /metrics
+        pathType: Exact
+        backend:
+          service:
+            name: gateway
+            port:
+              number: 8080

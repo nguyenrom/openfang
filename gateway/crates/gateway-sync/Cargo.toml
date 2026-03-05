@@ -1,0 +1,18 @@
+[package]
+name = "gateway-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Frappe CRM sync via RabbitMQ for CRM Message Gateway"
+
+[dependencies]
+gateway-core = { path = "../gateway-core" }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+lapin = { workspace = true }
+reqwest = { workspace = true }

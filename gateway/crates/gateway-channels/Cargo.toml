@@ -1,0 +1,27 @@
+[package]
+name = "gateway-channels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Custom channel adapters (Zalo, Instagram) implementing OpenFang ChannelAdapter trait"
+
+[dependencies]
+openfang-channels = { workspace = true }
+openfang-types = { workspace = true }
+tokio = { workspace = true }
+tokio-stream = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+reqwest = { workspace = true }
+tracing = { workspace = true }
+axum = { workspace = true }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }

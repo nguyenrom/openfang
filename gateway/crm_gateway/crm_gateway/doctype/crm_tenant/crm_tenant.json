@@ -1,0 +1,91 @@
+{
+    "name": "CRM Tenant",
+    "module": "CRM Gateway",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "is_submittable": 0,
+    "autoname": "field:slug",
+    "naming_rule": "By fieldname",
+    "title_field": "tenant_name",
+    "search_fields": "tenant_name,slug",
+    "fields": [
+        {
+            "fieldname": "tenant_name",
+            "fieldtype": "Data",
+            "label": "Tenant Name",
+            "reqd": 1,
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "slug",
+            "fieldtype": "Data",
+            "label": "Slug",
+            "reqd": 1,
+            "unique": 1,
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "plan",
+            "fieldtype": "Select",
+            "label": "Plan",
+            "options": "free\nstarter\npro\nenterprise",
+            "default": "free",
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "gateway_tenant_id",
+            "fieldtype": "Data",
+            "label": "Gateway Tenant ID",
+            "description": "UUID from the Rust gateway",
+            "read_only": 1
+        },
+        {
+            "fieldname": "api_key",
+            "fieldtype": "Password",
+            "label": "API Key",
+            "read_only": 1
+        },
+        {
+            "fieldname": "is_active",
+            "fieldtype": "Check",
+            "label": "Active",
+            "default": 1,
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "section_gateway",
+            "fieldtype": "Section Break",
+            "label": "Gateway Settings"
+        },
+        {
+            "fieldname": "gateway_url",
+            "fieldtype": "Data",
+            "label": "Gateway URL",
+            "default": "http://localhost:8080",
+            "description": "Rust gateway API base URL"
+        },
+        {
+            "fieldname": "settings",
+            "fieldtype": "JSON",
+            "label": "Custom Settings"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "sort_field": "modified",
+    "sort_order": "desc",
+    "track_changes": 1
+}

@@ -1,0 +1,90 @@
+{
+    "name": "Chat Contact",
+    "module": "CRM Gateway",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "autoname": "format:CONTACT-{####}",
+    "title_field": "display_name",
+    "search_fields": "display_name,email,phone",
+    "fields": [
+        {
+            "fieldname": "display_name",
+            "fieldtype": "Data",
+            "label": "Display Name",
+            "reqd": 1,
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "tenant",
+            "fieldtype": "Link",
+            "label": "Tenant",
+            "options": "CRM Tenant",
+            "reqd": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "email",
+            "fieldtype": "Data",
+            "label": "Email",
+            "options": "Email",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "phone",
+            "fieldtype": "Data",
+            "label": "Phone",
+            "options": "Phone",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "section_platforms",
+            "fieldtype": "Section Break",
+            "label": "Platform IDs"
+        },
+        {
+            "fieldname": "platform_ids_json",
+            "fieldtype": "JSON",
+            "label": "Platform IDs",
+            "description": "Maps channel → platform user ID, e.g. {\"messenger\": \"fb-123\", \"zalo\": \"zl-456\"}"
+        },
+        {
+            "fieldname": "section_stats",
+            "fieldtype": "Section Break",
+            "label": "Activity"
+        },
+        {
+            "fieldname": "total_conversations",
+            "fieldtype": "Int",
+            "label": "Total Conversations",
+            "read_only": 1,
+            "default": 0
+        },
+        {
+            "fieldname": "last_seen_at",
+            "fieldtype": "Datetime",
+            "label": "Last Seen At",
+            "read_only": 1
+        },
+        {
+            "fieldname": "metadata",
+            "fieldtype": "JSON",
+            "label": "Custom Data"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "sort_field": "modified",
+    "sort_order": "desc",
+    "track_changes": 1
+}

@@ -1,0 +1,105 @@
+{
+    "name": "Channel Account",
+    "module": "CRM Gateway",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "autoname": "format:{channel_type}-{account_name}-{####}",
+    "title_field": "account_name",
+    "search_fields": "account_name,channel_type,tenant",
+    "fields": [
+        {
+            "fieldname": "tenant",
+            "fieldtype": "Link",
+            "label": "Tenant",
+            "options": "CRM Tenant",
+            "reqd": 1,
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "account_name",
+            "fieldtype": "Data",
+            "label": "Account Name",
+            "reqd": 1,
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "channel_type",
+            "fieldtype": "Select",
+            "label": "Channel",
+            "options": "messenger\ninstagram\nzalo\nwhatsapp\nviber\ntelegram",
+            "reqd": 1,
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "Inactive\nActive\nError\nValidating",
+            "default": "Inactive",
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "gateway_account_id",
+            "fieldtype": "Data",
+            "label": "Gateway Account ID",
+            "read_only": 1
+        },
+        {
+            "fieldname": "webhook_path",
+            "fieldtype": "Data",
+            "label": "Webhook Path",
+            "read_only": 1,
+            "description": "Platform should send webhooks to: {gateway_url}{webhook_path}"
+        },
+        {
+            "fieldname": "section_credentials",
+            "fieldtype": "Section Break",
+            "label": "Credentials",
+            "collapsible": 1
+        },
+        {
+            "fieldname": "credentials_json",
+            "fieldtype": "JSON",
+            "label": "Credentials",
+            "description": "Channel-specific credentials (page_token, access_token, etc.)"
+        },
+        {
+            "fieldname": "section_stats",
+            "fieldtype": "Section Break",
+            "label": "Stats"
+        },
+        {
+            "fieldname": "total_conversations",
+            "fieldtype": "Int",
+            "label": "Total Conversations",
+            "read_only": 1,
+            "default": 0
+        },
+        {
+            "fieldname": "total_messages",
+            "fieldtype": "Int",
+            "label": "Total Messages",
+            "read_only": 1,
+            "default": 0
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        }
+    ],
+    "sort_field": "modified",
+    "sort_order": "desc",
+    "track_changes": 1
+}

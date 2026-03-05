@@ -1,0 +1,13 @@
+{
+    "name": "Chat Dashboard",
+    "module": "CRM Gateway",
+    "doctype": "Page",
+    "page_name": "chat-dashboard",
+    "title": "Chat Dashboard",
+    "icon": "message",
+    "roles": [
+        {
+            "role": "System Manager"
+        }
+    ]
+}

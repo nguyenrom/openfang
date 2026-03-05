@@ -1,0 +1,32 @@
+[package]
+name = "gateway-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Multi-tenant core engine for CRM Message Gateway"
+
+[dependencies]
+openfang-channels = { workspace = true }
+openfang-types = { workspace = true }
+tokio = { workspace = true }
+tokio-stream = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+dashmap = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+sqlx = { workspace = true }
+lapin = { workspace = true }
+redis = { workspace = true }
+aes-gcm = { workspace = true }
+rand = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }
+tempfile = { workspace = true }
